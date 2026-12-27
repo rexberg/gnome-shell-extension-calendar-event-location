@@ -1,0 +1,28 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, to catch breakage from GNOME point releases in Fedora updates.
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: GNOME ${{ matrix.gnome }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        gnome: ['45', '46', '47', '48', '49', '50', '51']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run tests in headless GNOME Shell
+        run: test/run-tests.sh ${{ matrix.gnome }}

@@ -1,5 +1,7 @@
 # Calendar Event Location
 
+[![Test](https://github.com/rexberg/gnome-shell-extension-calendar-event-location/actions/workflows/test.yml/badge.svg)](https://github.com/rexberg/gnome-shell-extension-calendar-event-location/actions/workflows/test.yml)
+
 A GNOME Shell extension that shows the **location** of calendar events in the
 date menu (click the clock in the top bar). GNOME shows each event's title and
 time but not where it takes place; this adds the location underneath.
@@ -51,7 +53,7 @@ make test                  # all supported versions
 test/run-tests.sh 48 51    # just some
 ```
 
-Needs Podman. For each GNOME version, `test/run-tests.sh` builds a Fedora
+Needs Podman. GitHub Actions runs the same tests (`.github/workflows/test.yml`) on every push and pull request, and weekly. For each GNOME version, `test/run-tests.sh` builds a Fedora
 image with that GNOME Shell (about 1 GB each, cached as
 `localhost/calendar-event-location-test:fNN`). It seeds a local calendar with
 three events: one whose location has an escaped comma, a recurring one, and one
