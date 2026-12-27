@@ -22,7 +22,7 @@ jobs:
       matrix:
         gnome: ['45', '46', '47', '48', '49', '50', '51']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Run tests in headless GNOME Shell
         run: test/run-tests.sh ${{ matrix.gnome }}
