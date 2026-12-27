@@ -12,6 +12,8 @@ import {LocationLookup} from './eds.js';
 export default class CalendarEventLocationExtension extends Extension {
     enable() {
         this._lookup = new LocationLookup();
+        this._labels = new WeakMap(); // event box -> our location label
+        this._generation = 0;
         this._injectionManager = new InjectionManager();
         this._item = Main.panel.statusArea.dateMenu._eventsItem;
 
@@ -46,7 +48,8 @@ export default class CalendarEventLocationExtension extends Extension {
         this._injectionManager = null;
 
         for (const box of this._item._eventsList)
-            box._eventLocationLabel?.destroy();
+            this._labels.get(box)?.destroy();
+        this._labels = null;
         this._item = null;
 
         this._lookup.destroy();
@@ -59,6 +62,11 @@ export default class CalendarEventLocationExtension extends Extension {
         if (!item?._eventSource || !item._startDate || item._eventSource.isLoading)
             return;
 
+        // Every rebuild of the event list is followed by a call to this
+        // method, so a lookup started in the latest call still refers to boxes
+        // that are alive and in the list.
+        const generation = ++this._generation;
+
         const events = item._eventSource.getEvents(item._startDate, item._endDate);
         const boxes = [...item._eventsList].filter(c => c.has_style_class_name?.('event-box'));
         if (events.length !== boxes.length)
@@ -66,15 +74,14 @@ export default class CalendarEventLocationExtension extends Extension {
 
         events.forEach((event, i) => {
             const box = boxes[i];
-            if (box._eventLocationLabel)
+            if (this._labels.has(box))
                 return;
 
-            let destroyed = false;
-            box.connect('destroy', () => (destroyed = true));
-
             lookup.getLocation(event.id).then(location => {
-                // Skip if the list was rebuilt or the extension was disabled meanwhile.
-                if (!location || destroyed || box._eventLocationLabel || this._lookup !== lookup)
+                // Skip if the extension was disabled or the list was
+                // redecorated (and maybe rebuilt) meanwhile.
+                if (!location || this._lookup !== lookup ||
+                    generation !== this._generation || this._labels.has(box))
                     return;
 
                 const label = new St.Label({
@@ -88,8 +95,7 @@ export default class CalendarEventLocationExtension extends Extension {
                     line_wrap_mode: Pango.WrapMode.WORD_CHAR,
                     ellipsize: Pango.EllipsizeMode.NONE,
                 });
-                box._eventLocationLabel = label;
-                label.connect('destroy', () => delete box._eventLocationLabel);
+                this._labels.set(box, label);
                 box.add_child(label);
             });
         });

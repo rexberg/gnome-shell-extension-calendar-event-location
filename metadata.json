@@ -4,5 +4,5 @@
   "description": "Shows the location of calendar events in the top bar's date menu.\n\nLocations are read from Evolution Data Server, the same source GNOME's calendar uses (GNOME Online Accounts, Evolution, GNOME Calendar).",
   "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
   "url": "https://github.com/rexberg/gnome-shell-extension-calendar-event-location",
-  "version": 1
+  "version": 2
 }
