@@ -1,0 +1,6 @@
+# Test image: GNOME Shell + Evolution Data Server from a given Fedora release.
+ARG FEDORA=42
+FROM registry.fedoraproject.org/fedora:${FEDORA}
+ARG FEDORA
+COPY install-deps.sh /install-deps.sh
+RUN sh /install-deps.sh && rm /install-deps.sh
